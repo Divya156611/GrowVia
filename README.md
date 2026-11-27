@@ -1,5 +1,5 @@
 # ⚡ GrowVia — Campus Peer Skill Exchange & Micro-Mentorship Platform
-# https://grow-via.vercel.app/
+https://grow-via.vercel.app/
 
 > **P2P Student Learning Powered by Tactile Neo-Bento Design, WebRTC Video, & Gemini AI**
 > 
