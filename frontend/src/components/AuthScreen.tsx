@@ -117,6 +117,10 @@ export default function AuthScreen({ initialTab = "login" }: AuthScreenProps) {
 
       if (!res.user.is_email_verified) {
         setPendingEmail(res.user.email);
+        if (res.dev_otp) {
+          setDevOtp(res.dev_otp);
+          setOtpCode(res.dev_otp);
+        }
         setActiveTab("verify");
       } else if (!res.user.onboarded) {
         router.push("/onboarding");
@@ -162,6 +166,7 @@ export default function AuthScreen({ initialTab = "login" }: AuthScreenProps) {
       setPendingEmail(res.user.email);
       if (res.dev_otp) {
         setDevOtp(res.dev_otp);
+        setOtpCode(res.dev_otp);
         toast.info(`Development OTP: ${res.dev_otp}`);
       }
       toast.success(res.message || "Account created! 6-digit OTP code dispatched.");

@@ -321,7 +321,8 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
     return {
         "access_token": token,
         "token_type": "bearer",
-        "user": user_to_dict(user, db)
+        "user": user_to_dict(user, db),
+        "dev_otp": user.verification_code if not user.is_email_verified else None
     }
 
 @router.post("/google")
@@ -352,7 +353,8 @@ def google_auth(req: GoogleAuthRequest, db: Session = Depends(get_db)):
     return {
         "access_token": token,
         "token_type": "bearer",
-        "user": user_to_dict(user, db)
+        "user": user_to_dict(user, db),
+        "dev_otp": user.verification_code if not user.is_email_verified else None
     }
 
 @router.post("/verify-email")
