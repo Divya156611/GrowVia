@@ -21,13 +21,13 @@ export async function POST(req: NextRequest) {
     }
 
     dbUpdateUser(userId, {
-      is_email_verified: 1,
+      is_email_verified: true,
       xp: (user.xp || 50) + 50,
     });
 
     dbAddBadge(userId, "email_verified", "Verified Scholar ✅", "Verified official campus email address", "✉️");
 
-    const fresh = dbFindUserById(userId);
+    const fresh = dbFindUserById(userId) || user;
     const skills = dbGetUserSkills(userId);
 
     return jsonOk({

@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       learning_goal,
       current_knowledge_level,
       target_level,
-      onboarded: 1,
+      onboarded: true,
       sparks_balance: Math.max(2, (user.sparks_balance || 0) + 2),
       reliability_score: 100.0,
       xp: (user.xp || 50) + 100,
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     dbAddBadge(userId, "onboarding_complete", "Pioneer Scholar", "Completed personalized onboarding & unlocked 2 starting Sparks", "⚡");
     dbAddNotification(userId, "Welcome to GrowVia ⚡", "Welcome to GrowVia! You have 2 starting Sparks.", "system", "/dashboard");
 
-    const fresh = dbFindUserById(userId);
+    const fresh = dbFindUserById(userId) || user;
     const skills = dbGetUserSkills(userId);
 
     return jsonOk({

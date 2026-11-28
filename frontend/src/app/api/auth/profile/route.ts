@@ -36,14 +36,14 @@ export async function PUT(req: NextRequest) {
 
     // Update skills if provided
     if (body.skills_to_learn !== undefined || body.skills_to_teach !== undefined) {
-      const freshUser = dbFindUserById(userId);
+      const freshUser = dbFindUserById(userId) || user;
       const currentSkills = dbGetUserSkills(userId);
       const learnSkills = body.skills_to_learn ?? currentSkills.filter((s: any) => s.skill_type === "learn").map((s: any) => s.name);
       const teachSkills = body.skills_to_teach ?? currentSkills.filter((s: any) => s.skill_type === "teach").map((s: any) => s.name);
       dbSetUserSkills(userId, learnSkills, teachSkills, freshUser.current_knowledge_level || "Beginner");
     }
 
-    const fresh = dbFindUserById(userId);
+    const fresh = dbFindUserById(userId) || user;
     const skills = dbGetUserSkills(userId);
 
     return jsonOk({

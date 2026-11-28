@@ -1,7 +1,7 @@
 // POST /api/auth/google — Google OAuth sign-in/sign-up
 import { NextRequest } from "next/server";
 import {
-  dbFindUserByEmail, dbCreateUser, dbFindUserById,
+  dbFindUserByEmail, dbCreateUser, dbFindUserById, dbUpdateUser,
   dbGetUserSkills, formatUser
 } from "@/lib/db";
 import { hashPassword, signToken, jsonError, jsonOk } from "@/lib/auth-helpers";
@@ -28,9 +28,12 @@ export async function POST(req: NextRequest) {
         verification_code: "000000",
       });
       // Google OAuth users are already email-verified
-      const { dbUpdateUser } = require("@/lib/db");
-      dbUpdateUser(user.id, { is_email_verified: 1, xp: 100 });
-      user = dbFindUserById(user.id);
+      dbUpdateUser(user.id, { is_email_verified: true, xp: 100 });
+      user = dbFindUserById(user.id) || user;
+    }
+
+    if (!user) {
+      return jsonError("Unable to locate user account.", 500);
     }
 
     if (user.is_blocked) {

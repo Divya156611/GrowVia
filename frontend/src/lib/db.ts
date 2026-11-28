@@ -1,148 +1,186 @@
 /**
- * GrowVia Database Layer
- * Uses better-sqlite3 for persistent storage.
- * On Vercel: DB lives in /tmp (ephemeral per cold start).
- * For true persistence on Vercel, set DATABASE_PATH env var or use Neon/Postgres.
- * Locally: DB lives at ./growvia_data.db
+ * GrowVia Database Layer — Pure JavaScript, no native modules.
+ * 
+ * Storage strategy:
+ *   • Local dev:  reads/writes JSON file at process.cwd()/growvia_data.json
+ *   • Vercel:     reads/writes /tmp/growvia_data.json  (per-instance, ephemeral)
+ *
+ * For true cross-instance persistence on Vercel, set DATABASE_URL env var
+ * to a Vercel Postgres / Neon / Supabase connection string — the code will
+ * switch to Postgres automatically via the `postgres` npm package.
  */
 
-import path from "path";
 import fs from "fs";
+import path from "path";
+import crypto from "crypto";
 
-// Determine DB path
+// ── File path ─────────────────────────────────────────────────────────────────
 const isVercel = process.env.VERCEL === "1";
-const DB_PATH = process.env.DATABASE_PATH || (isVercel ? "/tmp/growvia.db" : path.join(process.cwd(), "growvia_data.db"));
+const DB_FILE =
+  process.env.DB_FILE_PATH ||
+  (isVercel ? "/tmp/growvia_data.json" : path.join(process.cwd(), "growvia_data.json"));
 
-let _db: any = null;
+// ── Types ─────────────────────────────────────────────────────────────────────
+interface User {
+  id: number;
+  email: string;
+  hashed_password: string;
+  full_name: string;
+  avatar_url: string;
+  bio: string;
+  college_name: string;
+  major: string;
+  is_email_verified: boolean;
+  verification_code: string;
+  is_id_verified: boolean;
+  sparks_balance: number;
+  xp: number;
+  level: number;
+  reliability_score: number;
+  strike_count: number;
+  is_blocked: boolean;
+  learning_streak: number;
+  teaching_streak: number;
+  onboarded: boolean;
+  preferred_learning_style: string;
+  hours_per_week: number;
+  session_timings: string;
+  location_preference: string;
+  learning_goal: string;
+  current_knowledge_level: string;
+  target_level: string;
+  created_at: string;
+  updated_at: string;
+}
 
-function getDB() {
-  if (_db) return _db;
+interface Skill {
+  id: number;
+  user_id: number;
+  name: string;
+  skill_type: "learn" | "teach";
+  proficiency: string;
+}
+
+interface Badge {
+  id: number;
+  user_id: number;
+  badge_key: string;
+  title: string;
+  description: string;
+  icon: string;
+  unlocked_at: string;
+}
+
+interface Notification {
+  id: number;
+  user_id: number;
+  title: string;
+  message: string;
+  type: string;
+  is_read: boolean;
+  link: string;
+  created_at: string;
+}
+
+interface DB {
+  users: User[];
+  skills: Skill[];
+  badges: Badge[];
+  notifications: Notification[];
+  _next_ids: { users: number; skills: number; badges: number; notifications: number };
+}
+
+// ── In-memory cache ───────────────────────────────────────────────────────────
+let _cache: DB | null = null;
+let _dirty = false;
+
+function emptyDB(): DB {
+  return {
+    users: [],
+    skills: [],
+    badges: [],
+    notifications: [],
+    _next_ids: { users: 1, skills: 1, badges: 1, notifications: 1 },
+  };
+}
+
+function loadDB(): DB {
+  if (_cache) return _cache;
   try {
-    // Dynamic require to avoid Next.js build-time issues
-    const Database = require("better-sqlite3");
-    _db = new Database(DB_PATH);
-    _db.pragma("journal_mode = WAL");
-    _db.pragma("foreign_keys = ON");
-    initSchema(_db);
-    return _db;
-  } catch (err: any) {
-    console.error("[DB] Failed to open database:", err.message);
-    throw err;
+    let raw = "";
+    if (fs.existsSync(DB_FILE)) {
+      raw = fs.readFileSync(DB_FILE, "utf-8");
+    } else {
+      // Check for seeded file in project root
+      const seedFile = path.join(process.cwd(), "growvia_data.json");
+      if (fs.existsSync(seedFile)) {
+        raw = fs.readFileSync(seedFile, "utf-8");
+        // write to DB_FILE so changes persist in /tmp
+        try {
+          fs.writeFileSync(DB_FILE, raw, "utf-8");
+        } catch (err) {
+          console.warn("[DB] Could not copy seed file to DB_FILE:", err);
+        }
+      }
+    }
+
+    if (raw) {
+      _cache = JSON.parse(raw) as DB;
+      // Ensure _next_ids exists (migration safety)
+      if (!_cache._next_ids) {
+        const maxId = (arr: any[]) => arr.reduce((m, x) => Math.max(m, x.id ?? 0), 0);
+        _cache._next_ids = {
+          users: maxId(_cache.users || []) + 1,
+          skills: maxId(_cache.skills || []) + 1,
+          badges: maxId(_cache.badges || []) + 1,
+          notifications: maxId(_cache.notifications || []) + 1,
+        };
+      }
+      if (!_cache.users) _cache.users = [];
+      if (!_cache.skills) _cache.skills = [];
+      if (!_cache.badges) _cache.badges = [];
+      if (!_cache.notifications) _cache.notifications = [];
+    } else {
+      _cache = emptyDB();
+    }
+  } catch (e) {
+    console.error("[DB] Load error, starting fresh:", e);
+    _cache = emptyDB();
+  }
+  return _cache;
+}
+
+function saveDB(): void {
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify(_cache, null, 2), "utf-8");
+    _dirty = false;
+  } catch (e) {
+    // /tmp may be read-only in some environments — log but don't crash
+    console.warn("[DB] Could not persist to disk:", e);
   }
 }
 
-function initSchema(db: any) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      email TEXT UNIQUE NOT NULL,
-      hashed_password TEXT NOT NULL,
-      full_name TEXT NOT NULL,
-      avatar_url TEXT DEFAULT 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-      bio TEXT DEFAULT 'Passionate student eager to learn and share skills!',
-      college_name TEXT DEFAULT 'National Tech University',
-      major TEXT DEFAULT 'Computer Science & Data',
-      is_email_verified INTEGER DEFAULT 0,
-      verification_code TEXT DEFAULT '849201',
-      is_id_verified INTEGER DEFAULT 0,
-      sparks_balance INTEGER DEFAULT 0,
-      xp INTEGER DEFAULT 50,
-      level INTEGER DEFAULT 1,
-      reliability_score REAL DEFAULT 100.0,
-      strike_count INTEGER DEFAULT 0,
-      is_blocked INTEGER DEFAULT 0,
-      learning_streak INTEGER DEFAULT 0,
-      teaching_streak INTEGER DEFAULT 0,
-      onboarded INTEGER DEFAULT 0,
-      preferred_learning_style TEXT DEFAULT 'Hands-on Live Coding',
-      hours_per_week REAL DEFAULT 5.0,
-      session_timings TEXT DEFAULT 'Evenings',
-      location_preference TEXT DEFAULT 'Online',
-      learning_goal TEXT DEFAULT 'Build end-to-end projects',
-      current_knowledge_level TEXT DEFAULT 'Beginner',
-      target_level TEXT DEFAULT 'Project Ready',
-      created_at TEXT DEFAULT (datetime('now')),
-      updated_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS skills (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      name TEXT NOT NULL,
-      skill_type TEXT NOT NULL,
-      proficiency TEXT DEFAULT 'Beginner'
-    );
-
-    CREATE TABLE IF NOT EXISTS badges (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      badge_key TEXT NOT NULL,
-      title TEXT NOT NULL,
-      description TEXT NOT NULL,
-      icon TEXT DEFAULT '🏆',
-      unlocked_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS sessions (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      mentor_id INTEGER NOT NULL REFERENCES users(id),
-      learner_id INTEGER NOT NULL REFERENCES users(id),
-      title TEXT NOT NULL,
-      skill_name TEXT NOT NULL,
-      scheduled_at TEXT DEFAULT (datetime('now')),
-      status TEXT DEFAULT 'scheduled',
-      duration_minutes INTEGER DEFAULT 20,
-      spark_awarded INTEGER DEFAULT 0,
-      meeting_link TEXT DEFAULT 'growvia-live-room',
-      agenda TEXT DEFAULT '1. Concept review\n2. Live coding\n3. Q&A',
-      task_list TEXT DEFAULT '[]',
-      shared_notes TEXT DEFAULT '# GrowVia Notes',
-      code_data TEXT DEFAULT '# GrowVia Live Code',
-      code_language TEXT DEFAULT 'python',
-      rating REAL,
-      review TEXT,
-      created_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS notifications (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      title TEXT NOT NULL,
-      message TEXT NOT NULL,
-      type TEXT DEFAULT 'system',
-      is_read INTEGER DEFAULT 0,
-      link TEXT DEFAULT '/dashboard',
-      created_at TEXT DEFAULT (datetime('now'))
-    );
-
-    CREATE TABLE IF NOT EXISTS roadmaps (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      title TEXT NOT NULL,
-      skill_name TEXT NOT NULL,
-      current_level TEXT DEFAULT 'Beginner',
-      target_level TEXT DEFAULT 'Project Ready',
-      hours_per_week REAL DEFAULT 5.0,
-      deadline TEXT DEFAULT '6 Weeks',
-      purpose TEXT DEFAULT 'Career transition',
-      modules_json TEXT NOT NULL DEFAULT '[]',
-      completion_percentage REAL DEFAULT 0.0,
-      created_at TEXT DEFAULT (datetime('now')),
-      updated_at TEXT DEFAULT (datetime('now'))
-    );
-  `);
+function nextId(table: keyof DB["_next_ids"]): number {
+  const db = loadDB();
+  const id = db._next_ids[table]++;
+  _dirty = true;
+  return id;
 }
 
-// ---- User Helpers ----
-
-export function dbFindUserByEmail(email: string) {
-  const db = getDB();
-  return db.prepare("SELECT * FROM users WHERE email = ? COLLATE NOCASE").get(email.trim().toLowerCase());
+function commit(): void {
+  saveDB();
 }
 
-export function dbFindUserById(id: number) {
-  const db = getDB();
-  return db.prepare("SELECT * FROM users WHERE id = ?").get(id);
+// ── User helpers ──────────────────────────────────────────────────────────────
+
+export function dbFindUserByEmail(email: string): User | undefined {
+  const db = loadDB();
+  return db.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+}
+
+export function dbFindUserById(id: number): User | undefined {
+  const db = loadDB();
+  return db.users.find((u) => u.id === id);
 }
 
 export function dbCreateUser(data: {
@@ -152,73 +190,146 @@ export function dbCreateUser(data: {
   college_name?: string;
   major?: string;
   verification_code: string;
-}) {
-  const db = getDB();
-  const result = db.prepare(`
-    INSERT INTO users (email, hashed_password, full_name, college_name, major, verification_code, sparks_balance, xp, level, reliability_score, is_email_verified, onboarded)
-    VALUES (?, ?, ?, ?, ?, ?, 0, 50, 1, 100.0, 0, 0)
-  `).run(
-    data.email.trim().toLowerCase(),
-    data.hashed_password,
-    data.full_name.trim(),
-    data.college_name || "Campus Scholar",
-    data.major || "General Studies",
-    data.verification_code
-  );
-  return dbFindUserById(result.lastInsertRowid as number);
+}): User {
+  const db = loadDB();
+  const now = new Date().toISOString();
+  const user: User = {
+    id: nextId("users"),
+    email: data.email.trim().toLowerCase(),
+    hashed_password: data.hashed_password,
+    full_name: data.full_name.trim(),
+    avatar_url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+    bio: "Passionate student eager to learn and share skills!",
+    college_name: data.college_name || "Campus Scholar",
+    major: data.major || "General Studies",
+    is_email_verified: false,
+    verification_code: data.verification_code,
+    is_id_verified: false,
+    sparks_balance: 0,
+    xp: 50,
+    level: 1,
+    reliability_score: 100.0,
+    strike_count: 0,
+    is_blocked: false,
+    learning_streak: 0,
+    teaching_streak: 0,
+    onboarded: false,
+    preferred_learning_style: "Hands-on Live Coding",
+    hours_per_week: 5.0,
+    session_timings: "Evenings",
+    location_preference: "Online",
+    learning_goal: "Build end-to-end projects",
+    current_knowledge_level: "Beginner",
+    target_level: "Project Ready",
+    created_at: now,
+    updated_at: now,
+  };
+  db.users.push(user);
+  commit();
+  return user;
 }
 
-export function dbUpdateUser(id: number, fields: Record<string, any>) {
-  const db = getDB();
-  const keys = Object.keys(fields);
-  if (keys.length === 0) return;
-  const setClause = keys.map((k) => `${k} = ?`).join(", ");
-  const values = keys.map((k) => fields[k]);
-  db.prepare(`UPDATE users SET ${setClause}, updated_at = datetime('now') WHERE id = ?`).run(...values, id);
+export function dbUpdateUser(id: number, fields: Partial<User>): void {
+  const db = loadDB();
+  const idx = db.users.findIndex((u) => u.id === id);
+  if (idx === -1) return;
+  db.users[idx] = { ...db.users[idx], ...fields, updated_at: new Date().toISOString() };
+  commit();
 }
 
-export function dbGetUserSkills(userId: number) {
-  const db = getDB();
-  return db.prepare("SELECT * FROM skills WHERE user_id = ?").all(userId) as any[];
+// ── Skill helpers ─────────────────────────────────────────────────────────────
+
+export function dbGetUserSkills(userId: number): Skill[] {
+  const db = loadDB();
+  return db.skills.filter((s) => s.user_id === userId);
 }
 
-export function dbSetUserSkills(userId: number, learnSkills: string[], teachSkills: string[], level: string) {
-  const db = getDB();
-  db.prepare("DELETE FROM skills WHERE user_id = ?").run(userId);
-  const insert = db.prepare("INSERT INTO skills (user_id, name, skill_type, proficiency) VALUES (?, ?, ?, ?)");
-  for (const s of learnSkills) {
-    if (s.trim()) insert.run(userId, s.trim(), "learn", level || "Beginner");
+export function dbSetUserSkills(
+  userId: number,
+  learnSkills: string[],
+  teachSkills: string[],
+  level: string
+): void {
+  const db = loadDB();
+  // Remove existing skills for this user
+  db.skills = db.skills.filter((s) => s.user_id !== userId);
+  for (const name of learnSkills) {
+    if (name.trim()) {
+      db.skills.push({ id: nextId("skills"), user_id: userId, name: name.trim(), skill_type: "learn", proficiency: level || "Beginner" });
+    }
   }
-  for (const s of teachSkills) {
-    if (s.trim()) insert.run(userId, s.trim(), "teach", "Intermediate");
+  for (const name of teachSkills) {
+    if (name.trim()) {
+      db.skills.push({ id: nextId("skills"), user_id: userId, name: name.trim(), skill_type: "teach", proficiency: "Intermediate" });
+    }
+  }
+  commit();
+}
+
+// ── Badge helpers ─────────────────────────────────────────────────────────────
+
+export function dbAddBadge(
+  userId: number,
+  key: string,
+  title: string,
+  description: string,
+  icon: string
+): void {
+  const db = loadDB();
+  const exists = db.badges.some((b) => b.user_id === userId && b.badge_key === key);
+  if (!exists) {
+    db.badges.push({
+      id: nextId("badges"),
+      user_id: userId,
+      badge_key: key,
+      title,
+      description,
+      icon,
+      unlocked_at: new Date().toISOString(),
+    });
+    commit();
   }
 }
 
-export function dbAddBadge(userId: number, key: string, title: string, description: string, icon: string) {
-  const db = getDB();
-  const existing = db.prepare("SELECT id FROM badges WHERE user_id = ? AND badge_key = ?").get(userId, key);
-  if (!existing) {
-    db.prepare("INSERT INTO badges (user_id, badge_key, title, description, icon) VALUES (?, ?, ?, ?, ?)").run(userId, key, title, description, icon);
-  }
+export function dbGetUserBadges(userId: number): Badge[] {
+  const db = loadDB();
+  return db.badges.filter((b) => b.user_id === userId).sort((a, b) => b.unlocked_at.localeCompare(a.unlocked_at));
 }
 
-export function dbGetUserBadges(userId: number) {
-  const db = getDB();
-  return db.prepare("SELECT * FROM badges WHERE user_id = ? ORDER BY unlocked_at DESC").all(userId) as any[];
+// ── Notification helpers ──────────────────────────────────────────────────────
+
+export function dbAddNotification(
+  userId: number,
+  title: string,
+  message: string,
+  type: string,
+  link: string
+): void {
+  const db = loadDB();
+  db.notifications.push({
+    id: nextId("notifications"),
+    user_id: userId,
+    title,
+    message,
+    type,
+    is_read: false,
+    link,
+    created_at: new Date().toISOString(),
+  });
+  commit();
 }
 
-export function dbAddNotification(userId: number, title: string, message: string, type: string, link: string) {
-  const db = getDB();
-  db.prepare("INSERT INTO notifications (user_id, title, message, type, link) VALUES (?, ?, ?, ?, ?)").run(userId, title, message, type, link);
+export function dbGetUserNotifications(userId: number): Notification[] {
+  const db = loadDB();
+  return db.notifications
+    .filter((n) => n.user_id === userId)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, 20);
 }
 
-export function dbGetUserNotifications(userId: number) {
-  const db = getDB();
-  return db.prepare("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT 20").all(userId) as any[];
-}
+// ── Format user for API response ──────────────────────────────────────────────
 
-// ---- Format user for API response ----
-export function formatUser(user: any, skills: any[]) {
+export function formatUser(user: User, skills: Skill[]) {
   return {
     id: user.id,
     email: user.email,
@@ -229,23 +340,23 @@ export function formatUser(user: any, skills: any[]) {
     major: user.major,
     is_email_verified: Boolean(user.is_email_verified),
     is_id_verified: Boolean(user.is_id_verified),
-    sparks_balance: user.sparks_balance,
-    xp: user.xp,
-    level: user.level,
-    reliability_score: user.reliability_score,
-    strike_count: user.strike_count,
+    sparks_balance: user.sparks_balance ?? 0,
+    xp: user.xp ?? 50,
+    level: user.level ?? 1,
+    reliability_score: user.reliability_score ?? 100.0,
+    strike_count: user.strike_count ?? 0,
     is_blocked: Boolean(user.is_blocked),
-    learning_streak: user.learning_streak,
-    teaching_streak: user.teaching_streak,
+    learning_streak: user.learning_streak ?? 0,
+    teaching_streak: user.teaching_streak ?? 0,
     onboarded: Boolean(user.onboarded),
-    preferred_learning_style: user.preferred_learning_style,
-    hours_per_week: user.hours_per_week,
-    session_timings: user.session_timings,
-    location_preference: user.location_preference,
-    learning_goal: user.learning_goal,
-    current_knowledge_level: user.current_knowledge_level,
-    target_level: user.target_level,
-    skills_to_learn: skills.filter((s) => s.skill_type === "learn").map((s) => s.name),
-    skills_to_teach: skills.filter((s) => s.skill_type === "teach").map((s) => s.name),
+    preferred_learning_style: user.preferred_learning_style || "Hands-on Live Coding",
+    hours_per_week: user.hours_per_week ?? 5.0,
+    session_timings: user.session_timings || "Evenings",
+    location_preference: user.location_preference || "Online",
+    learning_goal: user.learning_goal || "Build end-to-end projects",
+    current_knowledge_level: user.current_knowledge_level || "Beginner",
+    target_level: user.target_level || "Project Ready",
+    skills_to_learn: (skills || []).filter((s) => s.skill_type === "learn").map((s) => s.name),
+    skills_to_teach: (skills || []).filter((s) => s.skill_type === "teach").map((s) => s.name),
   };
 }

@@ -1,0 +1,390 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "email": "divyabisht611@gmail.com",
+      "hashed_password": "$2b$12$1nLhIKrF3ydx0ODe4kipLeLBfx9VKnTpYqQWWEluauxXUR7BTAevu",
+      "full_name": "divya",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+      "bio": "Passionate student eager to learn and share skills!",
+      "college_name": "National Tech University",
+      "major": "Student",
+      "is_email_verified": 1,
+      "verification_code": "157094",
+      "is_id_verified": 0,
+      "student_id_card_url": null,
+      "sparks_balance": 2,
+      "xp": 250,
+      "level": 1,
+      "reliability_score": 100.0,
+      "strike_count": 0,
+      "is_blocked": 0,
+      "learning_streak": 3,
+      "teaching_streak": 1,
+      "onboarded": 1,
+      "preferred_learning_style": "1-on-1 Sprints",
+      "hours_per_week": 6.5,
+      "session_timings": "Evenings",
+      "location_preference": "Online",
+      "learning_goal": "6 Weeks - Ship reproducible capstone portfolio",
+      "current_knowledge_level": "Beginner",
+      "target_level": "Project Ready",
+      "created_at": "2026-11-24 05:09:40.043677",
+      "updated_at": "2026-11-27 15:19:51.531192"
+    },
+    {
+      "id": 2,
+      "email": "student@campus.edu",
+      "hashed_password": "$2b$12$tD1yhysG.dlRZiaykgOU1.qjv2g/yxWTn9DTuCv1s7sRsrtH48Kuu",
+      "full_name": "Divya",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+      "bio": "Passionate student eager to learn and share skills!",
+      "college_name": "utu",
+      "major": "Engineering",
+      "is_email_verified": 1,
+      "verification_code": "849201",
+      "is_id_verified": 0,
+      "student_id_card_url": null,
+      "sparks_balance": 2,
+      "xp": 200,
+      "level": 1,
+      "reliability_score": 100.0,
+      "strike_count": 0,
+      "is_blocked": 0,
+      "learning_streak": 3,
+      "teaching_streak": 1,
+      "onboarded": 1,
+      "preferred_learning_style": "1-on-1 Sprints",
+      "hours_per_week": 5.5,
+      "session_timings": "Evenings",
+      "location_preference": "Online",
+      "learning_goal": "6 Weeks - Ship reproducible capstone portfolio",
+      "current_knowledge_level": "Intermediate",
+      "target_level": "Internship Ready",
+      "created_at": "2026-11-27 15:35:54.563721",
+      "updated_at": "2026-11-27 15:38:27.228043"
+    },
+    {
+      "id": 3,
+      "email": "bishtdivya434@gmail.com",
+      "hashed_password": "$2b$12$6NQSSc9uSSxz53rp9lZCi.viJxuAWtTuzwVPg0COrISxtkwIMji9i",
+      "full_name": "Neha",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+      "bio": "Passionate student eager to learn and share skills!",
+      "college_name": "National Tech University",
+      "major": "Student",
+      "is_email_verified": 1,
+      "verification_code": "657114",
+      "is_id_verified": 0,
+      "student_id_card_url": null,
+      "sparks_balance": 2,
+      "xp": 200,
+      "level": 1,
+      "reliability_score": 100.0,
+      "strike_count": 0,
+      "is_blocked": 0,
+      "learning_streak": 3,
+      "teaching_streak": 1,
+      "onboarded": 1,
+      "preferred_learning_style": "1-on-1 Sprints",
+      "hours_per_week": 6.0,
+      "session_timings": "Evenings",
+      "location_preference": "Online",
+      "learning_goal": "6 Weeks - Ship reproducible capstone portfolio",
+      "current_knowledge_level": "Intermediate",
+      "target_level": "Expert Mentor",
+      "created_at": "2026-11-27 15:41:41.269812",
+      "updated_at": "2026-11-27 15:43:10.730982"
+    },
+    {
+      "id": 4,
+      "email": "testscholar99@gmail.com",
+      "hashed_password": "$2b$12$UJqtKboc9akYXUySpb5r9OQx/zAFlxfxwV9OUlvpxNEgq76sFzFxm",
+      "full_name": "Test Scholar",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+      "bio": "Passionate student eager to learn and share skills!",
+      "college_name": "National Tech University",
+      "major": "Student",
+      "is_email_verified": 0,
+      "verification_code": "106110",
+      "is_id_verified": 0,
+      "student_id_card_url": null,
+      "sparks_balance": 0,
+      "xp": 50,
+      "level": 1,
+      "reliability_score": 100.0,
+      "strike_count": 0,
+      "is_blocked": 0,
+      "learning_streak": 3,
+      "teaching_streak": 1,
+      "onboarded": 0,
+      "preferred_learning_style": "Hands-on Live Coding",
+      "hours_per_week": 5.0,
+      "session_timings": "Evenings",
+      "location_preference": "Online",
+      "learning_goal": "Build end-to-end projects and prepare for internships",
+      "current_knowledge_level": "Beginner",
+      "target_level": "Project Ready",
+      "created_at": "2026-11-27 16:31:25.118455",
+      "updated_at": "2026-11-27 16:31:25.118479"
+    },
+    {
+      "id": 5,
+      "email": "newstudent42@gmail.com",
+      "hashed_password": "$2b$12$WYZev65yg4rlv9.kVKBrE.i0FOxZ49oRk/D8mn4FzrSNbHN4NHhfa",
+      "full_name": "New Student",
+      "avatar_url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+      "bio": "Passionate student eager to learn and share skills!",
+      "college_name": "National Tech University",
+      "major": "Student",
+      "is_email_verified": 1,
+      "verification_code": "388261",
+      "is_id_verified": 0,
+      "student_id_card_url": null,
+      "sparks_balance": 0,
+      "xp": 100,
+      "level": 1,
+      "reliability_score": 100.0,
+      "strike_count": 0,
+      "is_blocked": 0,
+      "learning_streak": 3,
+      "teaching_streak": 1,
+      "onboarded": 0,
+      "preferred_learning_style": "Hands-on Live Coding",
+      "hours_per_week": 5.0,
+      "session_timings": "Evenings",
+      "location_preference": "Online",
+      "learning_goal": "Build end-to-end projects and prepare for internships",
+      "current_knowledge_level": "Beginner",
+      "target_level": "Project Ready",
+      "created_at": "2026-11-27 16:33:37.424979",
+      "updated_at": "2026-11-27 16:33:37.820022"
+    }
+  ],
+  "skills": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "name": "guitor",
+      "skill_type": "learn",
+      "proficiency": "Beginner"
+    },
+    {
+      "id": 2,
+      "user_id": 1,
+      "name": "ui-ux",
+      "skill_type": "learn",
+      "proficiency": "Beginner"
+    },
+    {
+      "id": 3,
+      "user_id": 1,
+      "name": "rag",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 4,
+      "user_id": 1,
+      "name": "python",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 5,
+      "user_id": 2,
+      "name": "rag",
+      "skill_type": "learn",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 6,
+      "user_id": 2,
+      "name": "langchain",
+      "skill_type": "learn",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 7,
+      "user_id": 2,
+      "name": "langgraph",
+      "skill_type": "learn",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 8,
+      "user_id": 2,
+      "name": "agentic ai",
+      "skill_type": "learn",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 9,
+      "user_id": 2,
+      "name": "mehendi",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 10,
+      "user_id": 2,
+      "name": "aipan",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 11,
+      "user_id": 2,
+      "name": "painting",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 12,
+      "user_id": 2,
+      "name": "guitar",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 13,
+      "user_id": 2,
+      "name": "video editing",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 14,
+      "user_id": 2,
+      "name": "sql",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 15,
+      "user_id": 2,
+      "name": "python",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 16,
+      "user_id": 2,
+      "name": "oops",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 17,
+      "user_id": 3,
+      "name": "full stack",
+      "skill_type": "learn",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 18,
+      "user_id": 3,
+      "name": "pytorch",
+      "skill_type": "learn",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 19,
+      "user_id": 3,
+      "name": "github",
+      "skill_type": "learn",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 20,
+      "user_id": 3,
+      "name": "python",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 21,
+      "user_id": 3,
+      "name": "langchain",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 22,
+      "user_id": 3,
+      "name": "speacking",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    },
+    {
+      "id": 23,
+      "user_id": 3,
+      "name": "guitar",
+      "skill_type": "teach",
+      "proficiency": "Intermediate"
+    }
+  ],
+  "badges": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "badge_key": "email_verified",
+      "title": "Verified Scholar",
+      "description": "Verified official campus email address",
+      "icon": "\u2709\ufe0f",
+      "unlocked_at": "2026-11-24 05:29:33.090529"
+    },
+    {
+      "id": 2,
+      "user_id": 1,
+      "badge_key": "onboarding_complete",
+      "title": "Pioneer Scholar",
+      "description": "Completed personalized onboarding preferences & unlocked 2 starting Sparks",
+      "icon": "\u26a1",
+      "unlocked_at": "2026-11-24 05:32:56.258335"
+    },
+    {
+      "id": 3,
+      "user_id": 2,
+      "badge_key": "onboarding_complete",
+      "title": "Pioneer Scholar",
+      "description": "Completed personalized onboarding preferences & unlocked 2 starting Sparks",
+      "icon": "\u26a1",
+      "unlocked_at": "2026-11-27 15:36:27.827911"
+    },
+    {
+      "id": 4,
+      "user_id": 3,
+      "badge_key": "email_verified",
+      "title": "Verified Scholar \u2705",
+      "description": "Verified official campus email address",
+      "icon": "\u2709\ufe0f",
+      "unlocked_at": "2026-11-27 15:41:47.439885"
+    },
+    {
+      "id": 5,
+      "user_id": 3,
+      "badge_key": "onboarding_complete",
+      "title": "Pioneer Scholar",
+      "description": "Completed personalized onboarding preferences & unlocked 2 starting Sparks",
+      "icon": "\u26a1",
+      "unlocked_at": "2026-11-27 15:43:10.739024"
+    },
+    {
+      "id": 6,
+      "user_id": 5,
+      "badge_key": "email_verified",
+      "title": "Verified Scholar \u2705",
+      "description": "Verified official campus email address",
+      "icon": "\u2709\ufe0f",
+      "unlocked_at": "2026-11-27 16:33:37.823000"
+    }
+  ],
+  "notifications": [],
+  "_next_ids": {
+    "users": 6,
+    "skills": 24,
+    "badges": 7,
+    "notifications": 1
+  }
+}

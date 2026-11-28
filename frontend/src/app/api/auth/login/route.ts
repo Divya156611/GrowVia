@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     }
 
     const token = signToken({ sub: String(user.id), email: user.email });
-    const freshUser = dbFindUserByEmail(email);
+    const freshUser = dbFindUserByEmail(email) || user;
     const skills = dbGetUserSkills(freshUser.id);
 
     return jsonOk({
