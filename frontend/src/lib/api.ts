@@ -1,5 +1,7 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8001";
-export const WS_BASE = API_BASE.replace(/^http/, "ws");
+// API_BASE: use relative URLs so Next.js API routes work on Vercel without a separate backend.
+// If NEXT_PUBLIC_API_URL is set (e.g. pointing to a Render backend), it overrides this.
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "";
+export const WS_BASE = (process.env.NEXT_PUBLIC_WS_URL || (typeof window !== "undefined" ? `ws://${window.location.host}` : "ws://localhost:3000"));
 
 export function getToken(): string | null {
   if (typeof window === "undefined") return null;
